@@ -121,6 +121,7 @@ function reducer(state, action) {
         devices: state.devices,
         senderId: state.senderId,
         receiverId: state.receiverId,
+        packet: { ...initialState.packet, data: state.packet.data },
         speed: state.speed,
         stepMode: state.stepMode,
       };
