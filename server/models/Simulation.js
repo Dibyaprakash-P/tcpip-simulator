@@ -1,6 +1,11 @@
 import mongoose from 'mongoose';
 
 const simulationSchema = new mongoose.Schema({
+  userId: {
+    type: String,
+    required: true,
+    index: true,
+  },
   timestamp: {
     type: Date,
     default: Date.now,

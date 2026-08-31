@@ -3,10 +3,13 @@ import Simulation from '../models/Simulation.js';
 
 const router = Router();
 
-// GET /api/simulations — fetch all (newest first, max 50)
-router.get('/', async (_req, res) => {
+// GET /api/simulations?userId=xxx — fetch only this user's simulations
+router.get('/', async (req, res) => {
   try {
-    const simulations = await Simulation.find()
+    const { userId } = req.query;
+    if (!userId) return res.status(400).json({ error: 'userId is required' });
+
+    const simulations = await Simulation.find({ userId })
       .sort({ timestamp: -1 })
       .limit(50)
       .lean();
@@ -17,7 +20,7 @@ router.get('/', async (_req, res) => {
   }
 });
 
-// POST /api/simulations — save a new simulation record
+// POST /api/simulations — save a new simulation record (userId in body)
 router.post('/', async (req, res) => {
   try {
     const sim = new Simulation(req.body);
@@ -40,11 +43,14 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
-// DELETE /api/simulations — clear all history
-router.delete('/', async (_req, res) => {
+// DELETE /api/simulations?userId=xxx — clear only this user's history
+router.delete('/', async (req, res) => {
   try {
-    await Simulation.deleteMany({});
-    res.json({ success: true, message: 'All history cleared' });
+    const { userId } = req.query;
+    if (!userId) return res.status(400).json({ error: 'userId is required' });
+
+    await Simulation.deleteMany({ userId });
+    res.json({ success: true, message: 'Your history cleared' });
   } catch (err) {
     console.error('Error clearing history:', err);
     res.status(500).json({ error: 'Failed to clear history' });

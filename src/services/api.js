@@ -1,8 +1,18 @@
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
+// Generate & persist a unique browser ID so each user's history is isolated
+function getUserId() {
+  let id = localStorage.getItem('tcpip_user_id');
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem('tcpip_user_id', id);
+  }
+  return id;
+}
+
 export async function fetchSimulations() {
   try {
-    const res = await fetch(`${API_BASE}/simulations`);
+    const res = await fetch(`${API_BASE}/simulations?userId=${getUserId()}`);
     if (!res.ok) throw new Error('Failed to fetch');
     return await res.json();
   } catch (err) {
@@ -16,7 +26,7 @@ export async function saveSimulation(data) {
     const res = await fetch(`${API_BASE}/simulations`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
+      body: JSON.stringify({ ...data, userId: getUserId() }),
     });
     if (!res.ok) throw new Error('Failed to save');
     return await res.json();
@@ -41,7 +51,7 @@ export async function deleteSimulation(id) {
 
 export async function clearHistory() {
   try {
-    const res = await fetch(`${API_BASE}/simulations`, {
+    const res = await fetch(`${API_BASE}/simulations?userId=${getUserId()}`, {
       method: 'DELETE',
     });
     if (!res.ok) throw new Error('Failed to clear');
